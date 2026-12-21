@@ -181,12 +181,19 @@ button{font-family:inherit}
 .hero-side .meta{margin-top:4px;padding-top:0}
 .hero-side h3{font-size:15px;line-height:1.45}
 .hero-side .badge{top:10px;inset-inline-start:10px;padding:4px 10px;font-size:10.5px}
+.hero-side.solo .card{flex-direction:column}
+.hero-side.solo .thumb{width:auto;height:238px;min-height:0}
+.hero-side.solo .card-body{justify-content:center;padding:20px 22px}
+.hero-side.solo h3{font-size:19px;line-height:1.45}
 
 /* grid of cards */
 .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
 .grid3 .thumb{height:190px}
 .grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:20px}
-.grid1{display:grid;grid-template-columns:minmax(0,460px);gap:20px}
+.grid1{display:grid;grid-template-columns:minmax(0,1fr);gap:20px}
+.grid1 .card{flex-direction:row;align-items:stretch}
+.grid1 .thumb{width:46%;flex-shrink:0;height:auto;min-height:210px}
+.grid1 .card-body{justify-content:center}
 
 /* split band: list + tall card */
 .band{display:grid;grid-template-columns:1.35fr 1fr;gap:20px}
@@ -405,6 +412,9 @@ button{font-family:inherit}
   .grid3{grid-template-columns:1fr;gap:14px}
   .grid3 .thumb{height:180px}
   .grid2{grid-template-columns:1fr;gap:14px}
+  .grid1 .card{flex-direction:column}
+  .grid1 .thumb{width:auto;height:190px;min-height:0}
+  .hero-side.solo .thumb{height:200px}
   .card h3{font-size:16px}
   .mini-grid{grid-template-columns:1fr 1fr;gap:12px}
   .mini-grid .thumb{height:100px}

@@ -307,7 +307,7 @@ export function renderHome(site, all) {
 
   const heroHtml = `<section class="hero">
     ${card(featured, '', { cls: 'hero-main', hero: true })}
-    <div class="hero-side">${side.map((a, i) => sideCard(a, '', `d${i + 1}`)).join('')}</div>
+    <div class="hero-side${side.length === 1 ? ' solo' : ''}">${side.map((a, i) => sideCard(a, '', `d${i + 1}`)).join('')}</div>
   </section>`;
 
   const body = `${ticker(site, articles, '')}<main class="wrap">${heroHtml}${blocks}${join}</main>`;
@@ -424,7 +424,7 @@ export function renderArticle(site, all, a) {
         <div class="side-card follow"><h5>تابع ${esc(site.name)}</h5><p>كن أول من يعرف الخبر: نشرة يومية وملخص عاجل.</p><a class="btn" href="../index.html">كل الأخبار</a></div>
       </aside>
     </div>
-    ${rel.length ? `<section class="sec"><div class="sec-head"><h2 class="sec-title">اقرأ أيضًا</h2><a class="sec-more" href="../sections/${section.slug}.html">المزيد</a></div><div class="grid3">${rel.map((x, i) => card(x, '../', { d: i ? `d${i}` : '' })).join('')}</div></section>` : ''}
+    ${rel.length ? `<section class="sec"><div class="sec-head"><h2 class="sec-title">اقرأ أيضًا</h2><a class="sec-more" href="../sections/${section.slug}.html">المزيد</a></div><div class="${rel.length >= 3 ? 'grid3' : rel.length === 2 ? 'grid2' : 'grid1'}">${rel.map((x, i) => card(x, '../', { d: i ? `d${i}` : '' })).join('')}</div></section>` : ''}
   </article>
   </main>`;
 
