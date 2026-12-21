@@ -140,7 +140,7 @@ function footer(site, base) {
 </nav>`;
 }
 
-function shell({ site, base = '', title, desc, canonical, active, body, jsonld, ogType = 'website', ogImage, noIndex }) {
+function shell({ site, base = '', title, desc, canonical, active, body, jsonld, jsonldExtra, ogType = 'website', ogImage, noIndex }) {
   const full = canonical ? abs(site, canonical) : abs(site, 'index.html');
   const img = ogImage ? abs(site, ogImage) : abs(site, 'img/logo-512.png');
   return `<!DOCTYPE html>
@@ -168,7 +168,7 @@ ${noIndex ? '<meta name="robots" content="noindex,follow">' : '<meta name="robot
 <link rel="apple-touch-icon" href="${base}img/logo-180.png">
 <link rel="preload" href="${base}assets/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="${base}assets/css/site.css">
-${jsonld ? `<script type="application/ld+json">${JSON.stringify(jsonld)}</script>` : ''}
+${jsonld ? `<script type="application/ld+json">${JSON.stringify(jsonld)}</script>` : ''}${jsonldExtra ? (Array.isArray(jsonldExtra) ? jsonldExtra : [jsonldExtra]).filter(Boolean).map((j) => `<script type="application/ld+json">${JSON.stringify(j)}</script>`).join('') : ''}
 </head>
 <body>
 <div class="progress" id="progress"></div>
@@ -341,7 +341,7 @@ export function renderSection(site, all, section) {
 
 function figureHtml(i, base) {
   const cap = i.caption ? `<figcaption>${esc(i.caption)}</figcaption>` : '';
-  return `<figure class="inline-fig"><img src="${esc(asset(base, i.src))}" alt="${esc(i.caption || '')}" loading="lazy" width="900" height="560">${cap}</figure>`;
+  return `<figure class="inline-fig"><img src="${esc(asset(base, i.src))}" alt="${esc(i.alt || i.caption || '')}" loading="lazy" width="900" height="560">${cap}</figure>`;
 }
 
 export function bodyHtml(a, base = '') {
@@ -353,6 +353,11 @@ export function bodyHtml(a, base = '') {
   let p = 0;
   raw.forEach((t) => {
     if (/^##\s+/.test(t)) { html += `<h2>${esc(t.replace(/^##\s+/, ''))}</h2>`; return; }
+    if (/^-\s+/.test(t)) {
+      const items = t.split('\n').filter((l) => /^-\s+/.test(l)).map((l) => l.replace(/^-\s+/, ''));
+      html += `<ul class="list">${items.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>`;
+      return;
+    }
     if (/^>\s+/.test(t)) {
       const lines = t.split('\n').map((l) => l.replace(/^>\s?/, ''));
       const cite = lines.length > 1 ? `<cite>${esc(lines[lines.length - 1])}</cite>` : '';
@@ -393,7 +398,21 @@ export function renderArticle(site, all, a) {
     mainEntityOfPage: { '@type': 'WebPage', '@id': abs(site, url) },
     articleSection: section.name, inLanguage: 'ar', isAccessibleForFree: true,
     ...(a.tags && a.tags.length ? { keywords: a.tags.join(',') } : {}),
+    ...(a.person ? { about: { '@type': 'Person', '@id': abs(site, url) + '#person', name: a.person.name } } : {}),
   };
+  const personLd = a.person ? {
+    '@context': 'https://schema.org', '@type': 'Person',
+    '@id': abs(site, url) + '#person',
+    name: a.person.name,
+    ...(a.person.alternateName ? { alternateName: a.person.alternateName } : {}),
+    ...(a.person.jobTitle ? { jobTitle: a.person.jobTitle } : {}),
+    ...(a.person.worksFor ? { worksFor: a.person.worksFor } : {}),
+    ...(a.person.knowsAbout ? { knowsAbout: a.person.knowsAbout } : {}),
+    ...(a.person.birthDate ? { birthDate: a.person.birthDate } : {}),
+    image: a.person.image ? abs(site, a.person.image) : abs(site, (a.hero || {}).src || 'img/logo-512.png'),
+    url: abs(site, url),
+    ...(a.person.sameAs ? { sameAs: a.person.sameAs } : {}),
+  } : null;
 
   const body = `${ticker(site, articles, '../')}<main class="wrap">
   <div class="crumbs"><a href="../index.html">الرئيسية</a><span>/</span><a href="../sections/${section.slug}.html">${esc(section.name)}</a><span>/</span><span>${esc(a.title.slice(0, 40))}…</span></div>
@@ -411,7 +430,7 @@ export function renderArticle(site, all, a) {
         ${share}
       </div>
     </header>
-    ${a.hero && a.hero.src ? `<figure class="hero-img"><img src="${esc(asset('../', a.hero.src))}" alt="${esc(a.title)}" width="1200" height="700" fetchpriority="high" decoding="async">${a.hero.caption ? `<figcaption class="caption">${esc(a.hero.caption)}</figcaption>` : ''}</figure>` : ''}
+    ${a.hero && a.hero.src ? `<figure class="hero-img"><img src="${esc(asset('../', a.hero.src))}" alt="${esc(a.hero.alt || a.title)}" width="1200" height="700" fetchpriority="high" decoding="async">${a.hero.caption ? `<figcaption class="caption">${esc(a.hero.caption)}</figcaption>` : ''}</figure>` : ''}
     <div class="article-layout">
       <div class="article-body">${bodyHtml(a, '../')}
         ${tags ? `<div class="tags">${tags}</div>` : ''}
@@ -429,8 +448,8 @@ export function renderArticle(site, all, a) {
   </main>`;
 
   return shell({
-    site, base: '../', title: `${a.title} — ${site.name}`,
-    desc: a.description || a.lead || '', canonical: url, active: a.section, body, jsonld, ogType: 'article',
+    site, base: '../', title: a.seoTitle || `${a.title} — ${site.name}`,
+    desc: a.description || a.lead || '', canonical: url, active: a.section, body, jsonld, jsonldExtra: personLd, ogType: 'article',
     ogImage: (a.hero || {}).src,
   });
 }
